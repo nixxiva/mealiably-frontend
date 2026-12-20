@@ -1,0 +1,143 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="meal-planner-api" content="http://127.0.0.1:3031">
+  <title>Mealiably | Meal planner</title>
+  <link rel="stylesheet" href="./styles.css">
+  <script src="./app.js" type="module"></script>
+</head>
+<body>
+  <p id="account-notice" class="account-notice message" role="status" hidden></p>
+  <div id="sign-in-view" class="sign-in">
+    <div class="sign-in-card">
+      <div class="brand"><span class="brand-mark" aria-hidden="true"></span> Mealiably</div>
+      <h1>Sign in to your meal planner</h1>
+      <form id="sign-in-form" method="post">
+        <label for="email">Email</label>
+        <input id="email" name="email" type="email" autocomplete="username" required>
+        <label for="password">Password</label>
+        <input id="password" name="password" type="password" autocomplete="current-password" required>
+        <button id="sign-in-button" class="button primary" type="submit">Sign in</button>
+      </form>
+      <p id="sign-in-status" class="message" role="status"></p>
+      <div id="auth-extra"></div>
+    </div>
+  </div>
+
+  <div id="app-view" class="app" hidden>
+    <aside class="sidebar">
+      <div class="brand"><span class="brand-mark" aria-hidden="true"></span> Mealiably</div>
+      <nav aria-label="Meal planner">
+        <button id="planner-nav" class="nav-button" type="button" aria-current="page">Meal plan</button>
+        <button id="pantry-nav" class="nav-button" type="button">Pantry</button>
+        <button id="saved-nav" class="nav-button" type="button">Saved plans</button>
+        <button id="setup-nav" class="nav-button" type="button">Settings</button>
+      </nav>
+      <div class="account">
+        <span id="account-name"></span>
+        <button id="sign-out-button" class="text-button" type="button">Sign out</button>
+      </div>
+    </aside>
+
+    <main class="main">
+      <p id="allergy-notice" class="message" role="status" hidden></p>
+      <div id="generation-recovery" class="recovery-note" hidden>
+        <p id="generation-recovery-message" role="status">Mealiably couldn’t confirm whether your meal plan saved.</p>
+        <button id="check-saved-plans" class="button" type="button">Check Saved Plans</button>
+        <button id="dismiss-generation-recovery" class="button" type="button" hidden>Leave recovery and start a new plan</button>
+      </div>
+      <section id="planner-view" aria-labelledby="planner-heading">
+        <header class="page-header">
+          <div>
+            <h1 id="planner-heading" tabindex="-1">Your meal plan</h1>
+            <p id="plan-date" class="subtitle" hidden></p>
+          </div>
+          <button id="generate-button" class="button primary" type="button">Generate meal plan</button>
+        </header>
+        <label class="energy-confirm plan-confirm">
+          <input id="full-day-maintenance" type="checkbox" autocomplete="off">
+          <span><strong>Use my maintenance estimate for this plan</strong><br>
+            I’m still eligible and my measurements are current. These three meals cover my day, with no extra calories from snacks or drinks.
+            Only the calorie target from my estimate goes to the AI.</span>
+        </label>
+        <p id="planner-status" class="message" role="status"></p>
+
+        <div id="empty-plan" class="empty-state">
+          <h2>Plan a day of meals</h2>
+          <p>Generate breakfast, lunch, and dinner, then open each recipe to see what to cook.</p>
+        </div>
+
+        <div id="active-plan" hidden>
+          <div class="planner-grid">
+            <div class="plan-column">
+              <div id="meal-schedule" class="schedule" role="group" aria-label="Daily meal schedule"></div>
+              <article id="recipe-panel" class="recipe" aria-labelledby="recipe-title">
+                <div class="recipe-heading">
+                  <p id="recipe-type" class="meal-kind"></p>
+                  <h2 id="recipe-title"></h2>
+                </div>
+                <p id="recipe-unavailable" class="recipe-unavailable message" hidden>This meal’s recipe is unavailable.</p>
+                <div id="photo-slot" class="photo-slot">
+                  <div id="photo-placeholder" class="photo-placeholder" data-state="unavailable">
+                    <div class="bowl-illustration" aria-hidden="true">
+                      <span class="steam left"></span>
+                      <span class="steam center"></span>
+                      <span class="steam right"></span>
+                      <span class="bowl"></span>
+                    </div>
+                    <p id="photo-caption" hidden></p>
+                  </div>
+                  <div id="photo-image" class="photo-image" hidden></div>
+                </div>
+                <p id="photo-status" class="visually-hidden" role="status"></p>
+                <div id="recipe-content" class="recipe-content">
+                  <section id="recipe-nutrition" class="recipe-nutrition" aria-label="Nutrition" hidden></section>
+                  <section aria-labelledby="ingredients-heading">
+                    <h3 id="ingredients-heading">Ingredients</h3>
+                    <div id="pantry-estimate" class="pantry-estimate" hidden>
+                      <p><strong>Whole-day pantry estimate</strong></p>
+                      <p>Based on your current pantry. Checks breakfast, lunch, and dinner in order.</p>
+                    </div>
+                    <ul id="ingredients" class="ingredients"></ul>
+                  </section>
+                  <section aria-labelledby="instructions-heading">
+                    <h3 id="instructions-heading">Instructions</h3>
+                    <div id="instructions" class="instructions"></div>
+                  </section>
+                </div>
+              </article>
+            </div>
+            <aside class="plan-summary" aria-labelledby="summary-heading">
+              <h2 id="summary-heading">Plan summary</h2>
+              <p id="summary-count"></p>
+              <ul id="summary-meals"></ul>
+            </aside>
+          </div>
+        </div>
+      </section>
+
+      <section id="saved-view" aria-labelledby="saved-heading" hidden>
+        <header class="page-header">
+          <h1 id="saved-heading" tabindex="-1">Saved plans</h1>
+        </header>
+        <p id="saved-status" class="message" role="status"></p>
+        <div id="saved-list" class="saved-list"></div>
+      </section>
+      <section id="pantry-view" aria-labelledby="pantry-heading" hidden>
+        <header class="page-header">
+          <h1 id="pantry-heading" tabindex="-1">Your pantry</h1>
+        </header>
+        <div id="pantry-content"></div>
+      </section>
+      <section id="setup-view" aria-labelledby="setup-heading" hidden>
+        <header class="page-header">
+          <h1 id="setup-heading" tabindex="-1">Your preferences</h1>
+        </header>
+        <div id="setup-content"></div>
+      </section>
+    </main>
+  </div>
+</body>
+</html>
